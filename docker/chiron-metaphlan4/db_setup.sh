@@ -46,7 +46,12 @@ if [[ -f "$READY_FILE" ]]; then
   echo "MetaPhlAn database is already initialized in: $DB_DIR"
 else
   echo "Installing MetaPhlAn database in: $DB_DIR"
-  echo "This may take a while..."
+  read -n 1 -r -p "This may take a while... Do you want to proceed? [y/N] " response
+  echo
+  if [[ ! "$response" =~ ^[Yy]$ ]]; then
+    echo "Aborted."
+    exit 1
+  fi
 
   docker run --rm \
     --mount "type=bind,src=$DB_DIR,dst=/db" \
