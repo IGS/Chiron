@@ -1,18 +1,53 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-IMAGE="humann3:latest"
+IMAGE="chiron-humann3:latest"
 METAPHLAN_DB_INDEX="mpa_vJun23_CHOCOPhlAnSGB_202403"
+UNIREF_DB_INDEX="uniref90_diamond"
 DEFAULT_DB_DIR="$HOME/.cache/dbs"
 
-DB_DIR="${1:-$DEFAULT_DB_DIR}"
+DB_DIR="$DEFAULT_DB_DIR"
+
+# Parse arguments
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -d|--db-dir)
+      DB_DIR="$2"
+      shift 2
+      ;;
+    --db-dir=*)
+      DB_DIR="${1#*=}"
+      shift
+      ;;
+    -m|--metaphlan-db-index)
+      METAPHLAN_DB_INDEX="$2"
+      shift 2
+      ;;
+    --metaphlan-db-index=*)
+      METAPHLAN_DB_INDEX="${1#*=}"
+      shift
+      ;;
+    -u|--uniref-db-index)
+      UNIREF_DB_INDEX="$2"
+      shift 2
+      ;;
+    --uniref-db-index=*)
+      UNIREF_DB_INDEX="${1#*=}"
+      shift
+      ;;
+    -h|--help)
+      echo "Usage: $0 [--db-dir <str>] [--metaphlan-db-index <str>]"
+      exit 0
+      ;;
+    *)
+      echo "Unknown option: $1" >&2
+      exit 1
+      ;;
+  esac
+done
+
 METAPHLAN_DB_DIR="$DB_DIR/metaphlan/$METAPHLAN_DB_INDEX"
 HUMANN_DB_DIR="$DB_DIR/humann"
-
-if [[ $# -gt 1 ]]; then
-  echo "Usage: $0 [database-directory]" >&2
-  exit 2
-fi
 
 mkdir -p "$DB_DIR"
 DB_DIR="$(cd "$DB_DIR" && pwd -P)"
@@ -26,7 +61,7 @@ METAPHLAN_READY_FILE="$METAPHLAN_DB_DIR/.database-ready-$METAPHLAN_DB_INDEX"
 
 METAPHLAN_READY_FILE="$METAPHLAN_DB_DIR/.database-ready-$METAPHLAN_DB_INDEX"
 CHOCOPHLAN_READY_FILE="$HUMANN_DB_DIR/.database-ready-chocophlan"
-UNIREF_READY_FILE="$HUMANN_DB_DIR/.database-ready-uniref"
+UNIREF_READY_FILE="$HUMANN_DB_DIR/.database-ready-$UNIREF_DB_INDEX"
 UTILITYMAPPING_READY_FILE="$HUMANN_DB_DIR/.database-ready-utilitymapping"
 
 docker image inspect "$IMAGE" >/dev/null
@@ -34,7 +69,7 @@ docker image inspect "$IMAGE" >/dev/null
 if [[ -f "$METAPHLAN_READY_FILE" ]]; then
   echo "MetaPhlAn database is already initialized in: $METAPHLAN_DB_DIR"
 else
-  echo "Installing MetaPhlAn database in: $METAPHLAN_DB_DIR"
+  echo "Installing MetaPhlAn $METAPHLAN_DB_INDEX database in: $METAPHLAN_DB_DIR"
   read -n 1 -r -p "This may take a while... Do you want to proceed? [y/N] " response
   echo
   if [[ ! "$response" =~ ^[Yy]$ ]]; then
@@ -74,7 +109,7 @@ fi
 if [[ -f "$UNIREF_READY_FILE" ]]; then
   echo "UniRef database is already initialized in: $HUMANN_DB_DIR"
 else
-  echo "Installing UniRef database in: $HUMANN_DB_DIR"
+  echo "Installing UniRef $UNIREF_DB_INDEX database in: $HUMANN_DB_DIR"
   read -n 1 -r -p "This may take a while... Do you want to proceed? [y/N] " response
   echo
   if [[ ! "$response" =~ ^[Yy]$ ]]; then
@@ -85,8 +120,8 @@ else
   docker run --rm \
     --mount "type=bind,src=$HUMANN_DB_DIR,dst=/db" \
     --entrypoint /bin/sh "$IMAGE" \
-    -c "humann_databases --download uniref uniref90_diamond /db --update-config yes &&
-        touch '/db/.database-ready-uniref'"
+    -c "humann_databases --download uniref $UNIREF_DB_INDEX /db --update-config yes &&
+        touch '/db/.database-ready-$UNIREF_DB_INDEX'"
 
   echo "UniRef database installation completed."
 fi

@@ -1,15 +1,40 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-IMAGE="metaphlan4:latest"
+IMAGE="chiron-metaphlan4:latest"
 DB_INDEX="mpa_vJun23_CHOCOPhlAnSGB_202403"
 DEFAULT_DB_DIR="$HOME/.cache/dbs/metaphlan/$DB_INDEX"
-DB_DIR="${1:-$DEFAULT_DB_DIR}"
+DB_DIR=$DEFAULT_DB_DIR
 
-if [[ $# -gt 1 ]]; then
-  echo "Usage: $0 [database-directory]" >&2
-  exit 2
-fi
+# Parse arguments
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -d|--db-dir)
+      DB_DIR="$2"
+      shift 2
+      ;;
+    --db-dir=*)
+      DB_DIR="${1#*=}"
+      shift
+      ;;
+    -i|--index)
+      DB_INDEX="$2"
+      shift 2
+      ;;
+    --index=*)
+      DB_INDEX="${1#*=}"
+      shift
+      ;;
+    -h|--help)
+      echo "Usage: $0 [--db-dir <str>] [--index <str>]"
+      exit 0
+      ;;
+    *)
+      echo "Unknown option: $1" >&2
+      exit 1
+      ;;
+  esac
+done
 
 mkdir -p "$DB_DIR"
 DB_DIR="$(cd "$DB_DIR" && pwd -P)"

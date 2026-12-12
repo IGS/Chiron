@@ -7,25 +7,6 @@ DEFAULT_DB_DIR="$HOME/.cache/dbs"
 KRAKEN_DB_INDEX="k2_standard_08_GB_20261022"
 KRAKEN_DB_DIR="$DEFAULT_DB_DIR/kraken/$KRAKEN_DB_INDEX"
 
-#while getopts :l:d: opt; do
-#  case $opt in
-#    l)
-#      LOCAL_BASE=$OPTARG
-#      ;;
-#    d)
-#      KRAKEN_DB_DIR=$OPTARG
-#      ;;
-#    \?)
-#      echo "Invalid option: -$OPTARG" >&2
-#      exit 1
-#      ;;
-#    :)
-#      echo "Option -$OPTARG requires an argument." >&2
-#      exit 1
-#      ;;
-#  esac
-#done
-
 # Parse arguments
 while [[ $# -gt 0 ]]; do
   case "$1" in

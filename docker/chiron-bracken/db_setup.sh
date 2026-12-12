@@ -5,15 +5,31 @@ IMAGE="chiron-bracken:latest"
 KRAKEN_DB_URL="https://genome-idx.s3.amazonaws.com/kraken/k2_standard_08_GB_20261022.tar.gz"
 KRAKEN_DB_NAME="k2_standard_08_GB_20261022"
 DEFAULT_DB_DIR="$HOME/.cache/dbs"
+DB_DIR=$DEFAULT_DB_DIR
 
+# Parse arguments
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -d|--db-dir)
+      DB_DIR="$2"
+      shift 2
+      ;;
+    --db-dir=*)
+      DB_DIR="${1#*=}"
+      shift
+      ;;
+    -h|--help)
+      echo "Usage: $0 [--db-dir <str>]"
+      exit 0
+      ;;
+    *)
+      echo "Unknown option: $1" >&2
+      exit 1
+      ;;
+  esac
+done
 
-DB_DIR="${1:-$DEFAULT_DB_DIR}"
 KRAKEN_DB_DIR="$DB_DIR/kraken/$KRAKEN_DB_NAME"
-
-if [[ $# -gt 1 ]]; then
-  echo "Usage: $0 [database-directory]" >&2
-  exit 2
-fi
 
 mkdir -p "$DB_DIR"
 DB_DIR="$(cd "$DB_DIR" && pwd -P)"

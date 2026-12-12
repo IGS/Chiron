@@ -6,20 +6,31 @@ IMAGE_VERSION='1.0.1'
 DEFAULT_DB_DIR="$HOME/.cache/dbs"
 DB_DIR="$DEFAULT_DB_DIR"
 
-while getopts :l:d: opt; do
-  case $opt in
-    l)
-      LOCAL_BASE=$OPTARG
+# Parse arguments
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -d|--db)
+      DB_DIR="$2"
+      shift 2
       ;;
-    d)
-      DB_DIR=$OPTARG
+    --db=*)
+      DB_DIR="${1#*=}"
+      shift
       ;;
-    \?)
-      echo "Invalid option: -$OPTARG" >&2
-      exit 1
+    -l|--local-base)
+      LOCAL_BASE="$2"
+      shift 2
       ;;
-    :)
-      echo "Option -$OPTARG requires an argument." >&2
+    --local-base=*)
+      LOCAL_BASE="${1#*=}"
+      shift
+      ;;
+    -h|--help)
+      echo "Usage: $0 [--db <str>] [--local-base <str>]"
+      exit 0
+      ;;
+    *)
+      echo "Unknown option: $1" >&2
       exit 1
       ;;
   esac
@@ -32,7 +43,7 @@ if [[ "$(docker images -q chiron-humann3:${IMAGE_VERSION} 2> /dev/null)" == "" ]
   echo "Docker image v${IMAGE_VERSION} for HUMAnN3 not found.  Downloading first ..."
 fi
 
-if [ -z $LOCAL_BASE ]; then
+if [ -z "$LOCAL_BASE" ]; then
     if [ -w "/opt/chiron" ]; then
         LOCAL_BASE="/opt/chiron/humann3"
     else
