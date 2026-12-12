@@ -4,14 +4,15 @@
 LOCAL_BASE=''
 IMAGE_VERSION='1.0.1'
 DEFAULT_DB_DIR="$HOME/.cache/dbs"
-DB_DIR="$DEFAULT_DB_DIR" #"${:1-$DEFAULT_DB_DIR}"
-METAPHLAN_DB_DIR="$DB_DIR/metaphlan/$METAPHLAN_DB_INDEX"
-HUMANN_DB_DIR="$DB_DIR/humann"
+DB_DIR="$DEFAULT_DB_DIR"
 
-while getopts :l:c: opt; do
+while getopts :l:d: opt; do
   case $opt in
     l)
       LOCAL_BASE=$OPTARG
+      ;;
+    d)
+      DB_DIR=$OPTARG
       ;;
     \?)
       echo "Invalid option: -$OPTARG" >&2
@@ -23,6 +24,9 @@ while getopts :l:c: opt; do
       ;;
   esac
 done
+
+METAPHLAN_DB_DIR="$DB_DIR/metaphlan/$METAPHLAN_DB_INDEX"
+HUMANN_DB_DIR="$DB_DIR/humann"
 
 if [[ "$(docker images -q chiron-humann3:${IMAGE_VERSION} 2> /dev/null)" == "" ]]; then
   echo "Docker image v${IMAGE_VERSION} for HUMAnN3 not found.  Downloading first ..."
@@ -36,9 +40,9 @@ if [ -z $LOCAL_BASE ]; then
     fi
 fi
 
-if [ ! -d ${LOCAL_BASE} ]; then
+if [ ! -d "${LOCAL_BASE}" ]; then
     echo "Creating local output directory: ${LOCAL_BASE}"
-    mkdir -p ${LOCAL_BASE}
+    mkdir -p "${LOCAL_BASE}"
 fi
 
 echo "Saving files to /output in this Docker image will make them available in ${LOCAL_BASE} outside of it."
@@ -46,9 +50,9 @@ echo "Saving files to /output in this Docker image will make them available in $
 printf 'LOCAL_BASE=<%s>\nHUMANN_DB_DIR=<%s>\nMETAPHLAN_DB_DIR=<%s>\n' \
   "$LOCAL_BASE" "$HUMANN_DB_DIR" "$METAPHLAN_DB_DIR"
 set -x
-docker run --rm -v ${LOCAL_BASE}:/output -i -t --mount "type=bind,src=$HUMANN_DB_DIR,dst=/db/humann" \
+docker run --rm -v "${LOCAL_BASE}":/output -i -t --mount "type=bind,src=$HUMANN_DB_DIR,dst=/db/humann" \
   --mount "type=bind,src=$METAPHLAN_DB_DIR,dst=/db/metaphlan" \
-  humann3:${IMAGE_VERSION} /bin/bash -c "humann_config --update database_folders nucleotide /db/humann/chocophlan && \
+  chiron-humann3:${IMAGE_VERSION} /bin/bash -c "humann_config --update database_folders nucleotide /db/humann/chocophlan && \
    humann_config --update database_folders protein /db/humann/uniref && \
    humann_config --update database_folders utility_mapping /db/humann/utility_mapping && \
    export PATH='/opt/conda/bin:$PATH' && \

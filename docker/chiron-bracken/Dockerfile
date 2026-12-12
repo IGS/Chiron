@@ -13,6 +13,7 @@ RUN apt-get install -y --no-install-recommends \
     git \
     perl \
     python3 \
+    python-is-python3 \
     wget \
     rsync \
     zlib1g-dev
