@@ -1,0 +1,10 @@
+reads:
+  - class: File
+    path: /Users/libbyreeves/git/chiron-updates/examples/hmp-2026/subsampled_200k_1.fq
+  - class: File
+    path: /Users/libbyreeves/git/chiron-updates/examples/hmp-2026/subsampled_200k_2.fq
+threads: 8
+prefix: subsampled_200k_paired
+database_path:
+  class: Directory
+  path: /Users/libbyreeves/.cache/dbs/kraken/k2_standard_08_GB_20261022

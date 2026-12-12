@@ -10,33 +10,49 @@ hints:
   - class: DockerRequirement
     dockerImageId: chiron-bracken:latest
 
+baseCommand: [kraken2]
+
 inputs:
-  input_file:
-    label: One or two FASTQ files; if two, they will be treated as paired-end reads
+  reads:
+    label: One FASTQ for single-end, or two FASTQs in R1/R2 order for paired-end
     type:
       type: array
       items: File
+    inputBinding:
+      position: 10
   database_path:
-    label: Path to locally available database
+    label: Kraken2 locally available database directory
     type: Directory
-    inputBinding: --db
+    inputBinding:
+      prefix: --db
+      position: 1
+  threads:
+    type: int
+    default: 8
+    inputBinding:
+      prefix: --threads
+      position: 2
+  prefix:
+    label: prefix to use for output files
+    type: string
+    default: 'sample'
+
+arguments:
+  - position: 3
+    valueFrom: '$(inputs.reads.length === 2 ? "--paired" : null)'
+  - position: 4
+    prefix: --output
+    valueFrom: $(inputs.prefix).kraken2
+  - position: 5
+    prefix: --report
+    valueFrom: $(inputs.prefix).k2report
 
 outputs:
-  out_bowtie2:
+  kraken2_report:
     type: File
     outputBinding:
-      glob: $('*' +inputs.bowtie2_out)
-  out_sam:
+      glob: $('*' + inputs.prefix + '.k2report')
+  kraken2_output:
     type: File
     outputBinding:
-      glob: $('*' + inputs.sam_out)
-  out_profile:
-    type: File
-    outputBinding:
-      glob: $('*' + inputs.profile_out)
-  out_prefix:
-    type: string
-    outputBinding:
-      outputEval: $(inputs.seq_prefix)
-
-baseCommand: ["metaphlan"]
+      glob: $('*' + inputs.prefix + '.kraken2')
