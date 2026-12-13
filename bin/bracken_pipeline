@@ -63,8 +63,8 @@ def read_config(yaml_in):
 def read_in_list(list_in):
     """ Convert list file into list object """
     file_array_list = [line.rstrip('\n') for line in open(list_in)]
+    # split comma-separated files and strip whitespace
     file_array_list = [[f.strip() for f in array.split(',')] for array in file_array_list]
-    print(file_array_list)
     return file_array_list
 
 def add_input_files_to_yaml(yaml_dict, input_file_list):
@@ -72,22 +72,35 @@ def add_input_files_to_yaml(yaml_dict, input_file_list):
     yaml_dict['reads_array'] = list()
     yaml_dict['prefix'] = list()
     for idx, files in enumerate(input_file_list):
-        #files = [f.strip() for f in line.rstrip('\n').split(',')]
+        # handle empty lines
         if len(files) < 1:
             print(f"Input file list line {idx} contains no files - skipping")
             continue
+        # handle liens with too many files - only allow 1 or 2 (paired-end) files
         elif len(files) > 2:
             print(f"Input file list line {idx} contains more than 2 files - skipping")
             continue
-        else:
+        else: # 1 or 2 files in the line
             dict_list = []
             names_list = []
+            # generate file dictionary
             for f in files:
                 dict_list.append({'class': 'File', 'path': f})
                 f_base = os.path.basename(f)
                 f_base = re.sub(r'\.gz|\.gzip', '', f_base)
                 names_list.append(os.path.splitext(f_base)[0])
+
+            # set prefix to be the common prefix between file names in the list
             prefix = os.path.commonprefix(names_list)
+
+            # handle prefix error cases; avoid duplicate prefixes so we don't overwrite outputs
+            if len(prefix) == 0:
+                prefix = str(idx) + '_sample'
+            if prefix in yaml_dict['prefix']:
+                prefix = str(idx) + '_' + prefix
+            if prefix[-1] == '_':
+                prefix = prefix[:-1]
+
             yaml_dict['reads_array'].append(dict_list)
             yaml_dict['prefix'].append(prefix)
 
