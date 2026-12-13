@@ -20,7 +20,7 @@ inputs:
       items: File
     inputBinding:
       position: 10
-  database_path:
+  db_dir:
     label: Kraken2 locally available database directory
     type: Directory
     inputBinding:

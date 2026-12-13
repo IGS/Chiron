@@ -18,7 +18,7 @@ inputs:
     type: File
     inputBinding:
       prefix: -i
-  database_path:
+  db_dir:
     label: Bracken database directory
     type: Directory
     inputBinding:
@@ -38,7 +38,7 @@ outputs:
     type: File
     outputBinding:
       glob: "$(inputs.prefix + '.bracken.tsv')"
-  kraken_report:
+  bracken_report:
     type: File
     outputBinding:
       glob: "$(inputs.prefix + '.breport')"

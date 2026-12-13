@@ -3,6 +3,6 @@ input_report:
   path: /Users/libbyreeves/git/chiron-updates/dev/bracken_tests/kraken_cwl/subsampled_200k_paired.k2report
 threads: 8
 prefix: subsampled_200k_paired
-database_path:
+db_dir:
   class: Directory
   path: /Users/libbyreeves/.cache/dbs/kraken/k2_standard_08_GB_20261022
