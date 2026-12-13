@@ -50,7 +50,9 @@ outputs:
     type: File[]
     outputSource: humann3/pathcoverage
   log:
-    type: File[]
+    type:
+      type: array
+      items: [File, "null"]
     outputSource: humann3/log_file
 
 steps:

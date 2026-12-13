@@ -1,14 +1,6 @@
-reads_array:
-  - - class: File
-      path: /Users/libbyreeves/git/chiron-updates/examples/hmp-2026/subsampled_200k_1.fq
-    - class: File
-      path: /Users/libbyreeves/git/chiron-updates/examples/hmp-2026/subsampled_200k_2.fq
-  - - class: File
-      path: /Users/libbyreeves/git/chiron-updates/examples/hmp-2026/subsampled_200k_singleton.fq
+# number of threads to use in Kraken2 and Bracken execution
 threads: 8
-prefix:
-  - subsampled_200k_paired
-  - subsampled_200k_singleton
+# path to the locally available Kraken2 / Bracken database
 db_dir:
   class: Directory
   path: /Users/libbyreeves/.cache/dbs/kraken/k2_standard_08_GB_20261022
