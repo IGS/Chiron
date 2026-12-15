@@ -1,16 +1,24 @@
 # Running Kraken2 and Bracken - step by step
+Author: Libby Reeves (ereeves7@jh.edu)
+## Setting up Docker
+If Docker is not yet installed on your machine, you will need to start with that. The installation varies by operating
+system.
+- [Mac Installation Instructions](https://docs.docker.com/desktop/setup/install/mac-install/)
+- [Windows Installation Instructions](https://docs.docker.com/desktop/setup/install/windows-install/)
+- [Linux Installation Instructions](https://docs.docker.com/desktop/setup/install/linux/)
 
-### Setting up Docker
-TODO
+If your installation was via the Docker Desktop app, you'll need to start the app in order to use Docker.
 
-### Navigating the chiron-updates directories
+From the command line, you can check that Docker was correctly installed by running `docker --version`.
+
+## Navigating the chiron-updates directories
 The directories of interest for this tutorial are:
 - `bin`: contains scripts to run many tools interactively or in predefined pipelines
 - `docker`: contains Dockerfiles, build scripts, and other setup utility scripts for all Chiron Docker images
 - `pipelines`: contains CWL (Common Workflow Language) pipelines for some Chiron tools
 - `examples/hmp-subsampled`: contains a small example dataset for testing and tutorials
 
-### Building the chiron-bracken Docker image
+## Building the chiron-bracken Docker image
 The chiron-bracken Docker image is not yet hosted on Docker Hub. Until it is, you will need to build it locally in order
 to use it. Building is extremely simple. From `chiron-updates/docker/chiron-bracken`, build the image and verify that it
 has built correctly with the following code:
@@ -27,7 +35,7 @@ chiron-bracken:1.0.0              3fee6699f7c1        772MB          211MB
 chiron-bracken:latest             3fee6699f7c1        772MB          211MB  
 ```
 
-### Installing Kraken2 and Bracken databases
+## Installing Kraken2 and Bracken databases
 These databases can most easily be sourced from https://benlangmead.github.io/aws-indexes/k2. In these indices, Kraken2 
 databases and associated Bracken files are conveniently packaged together. The larger the database index you download, 
 the more potentially accurate and specific your results might be, but as a good default baseline I have chosen 
@@ -41,16 +49,25 @@ The script will first check if the database is already installed in the indicate
 
 If it is installed, the output will look like this:
 ```commandline
-TODO
+Kraken database is already initialized in: <path_to_your_kraken_installation>
 ```
 If not yet installed, the script will confirm with you that it is ok to download, then download to the target directory.
 
 Output will look like this:
 ```commandline
-TODO
+Installing k2_standard_08_GB_20261022 database in: <path_to_your_kraken_installation>
+This may take a while... Do you want to proceed? [y/N] y
+--2026-12-15 03:16:00--  https://genome-idx.s3.amazonaws.com/kraken/k2_standard_08_GB_20261022.tar.gz
+Resolving genome-idx.s3.amazonaws.com (genome-idx.s3.amazonaws.com)... 16.15.252.198, 16.15.253.223, 16.15.207.23, ...
+Connecting to genome-idx.s3.amazonaws.com (genome-idx.s3.amazonaws.com)|16.15.252.198|:443... connected.
+HTTP request sent, awaiting response... 200 OK
+Length: 5936595768 (5.5G) [application/x-tar]
+Saving to: 'temp.tar.gz'
+... <progress bar while database downloads> ...
+Kraken database installation completed.
 ```
 
-### Running Kraken2 and Bracken pipeline
+## Running Kraken2 and Bracken pipeline
 In the `bin` folder, you will find a script called `bracken_pipeline`. This script takes in a path to a list file
 specifying the input reads to be analyzed, and a path to a configuration YAML file.
 
@@ -100,7 +117,7 @@ of two paired-end files being run together. If two paired-end read files have no
 "sample". If multiple lines in the input list file end up with the same prefix, the line index will be added to
 distinguish between them.
 
-### Running Kraken2 and Bracken interactively 
+## Running Kraken2 and Bracken interactively 
 You do not have to use the predefined pipeline; you can have much more flexibility running a chiron-bracken container
 interactively. To do so, from `bin`, run `./bracken_interactive`. You can optionally specify a path to the directory
 where the Kraken2/Bracken database has been installed, and can optionally specify a local base directory, e.g. where 
@@ -111,9 +128,11 @@ saved to `/outputs` in the container will be available in the folder on your mac
 ./bracken_interactive --db $HOME/.cache/dbs/kraken/k2_standard_08_GB_20261022 --local-dir ../examples/hmp-subsampled
 ```
 
-### Reference files
-To learn more about Docker: TODO
+## Reference files
+To learn more about Docker: [Docker Curriculum](https://docker-curriculum.com/)
 
-To learn more about CWL pipelines: TODO
+To learn more about CWL pipelines: [CWL Quick Start](https://www.commonwl.org/user_guide/introduction/quick-start.html)
 
-To learn more about Kraken2 and Bracken: TODO
+To learn more about Kraken2 and Bracken: [Metagenome analysis using the Kraken software suite](https://pmc.ncbi.nlm.nih.gov/articles/PMC9725748/)
+
+Kraken2 and Bracken databases: [Kraken2, KrakenUniq, and Bracken indexes](https://benlangmead.github.io/aws-indexes/k2#kraken2--bracken)
