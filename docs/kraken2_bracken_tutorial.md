@@ -92,8 +92,8 @@ As an example, `mixed.list` specifies that `_1.fq` and `_2.fq` paired-end read f
 `_singleton.fq` file should be run individually. An edited version of `mixed.list` should look like this, with the
 absolute path to your chiron-updates directory inserted where indicated.
 ```commandline
-<path_to_chiron_updates>/examples/hmp-2026/subsampled_200k_1.fq,<path_to_chiron_updates>/examples/hmp-2026/subsampled_200k_2.fq
-<path_to_chiron_updates>/examples/hmp-2026/subsampled_200k_singleton.fq
+<path_to_chiron_updates>/examples/hmp-subsampled/subsampled_200k_1.fq,<path_to_chiron_updates>/examples/hmp-subsampled/subsampled_200k_2.fq
+<path_to_chiron_updates>/examples/hmp-subsampled/subsampled_200k_singleton.fq
 ```
 
 Finally, you're ready to run the pipeline. You can optionally specify an output directory where the output files of the
