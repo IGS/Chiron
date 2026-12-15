@@ -5,6 +5,7 @@ IMAGE="chiron-humann3:latest"
 METAPHLAN_DB_INDEX="mpa_vJun23_CHOCOPhlAnSGB_202403"
 UNIREF_DB_INDEX="uniref90_diamond"
 DEFAULT_DB_DIR="$HOME/.cache/dbs"
+SKIP_VERIFICATION=0
 
 DB_DIR="$DEFAULT_DB_DIR"
 
@@ -35,8 +36,12 @@ while [[ $# -gt 0 ]]; do
       UNIREF_DB_INDEX="${1#*=}"
       shift
       ;;
+    -y)
+      SKIP_VERIFICATION=1
+      shift
+      ;;
     -h|--help)
-      echo "Usage: $0 [--db-dir <str>] [--metaphlan-db-index <str>]"
+      echo "Usage: $0 [--db-dir <str>] [--metaphlan-db-index <str>] [-y]"
       exit 0
       ;;
     *)
@@ -70,8 +75,11 @@ if [[ -f "$METAPHLAN_READY_FILE" ]]; then
   echo "MetaPhlAn database is already initialized in: $METAPHLAN_DB_DIR"
 else
   echo "Installing MetaPhlAn $METAPHLAN_DB_INDEX database in: $METAPHLAN_DB_DIR"
-  read -n 1 -r -p "This may take a while... Do you want to proceed? [y/N] " response
-  echo
+  response=y
+  if [[ "$SKIP_VERIFICATION" == 0 ]]; then
+    read -n 1 -r -p "Database is about 23.4 GB. This may take a while... Do you want to proceed? [y/N] " response
+    echo
+  fi
   if [[ ! "$response" =~ ^[Yy]$ ]]; then
     echo "Aborted."
     exit 1
@@ -90,8 +98,10 @@ if [[ -f "$CHOCOPHLAN_READY_FILE" ]]; then
   echo "ChocoPhlAn database is already initialized in: $HUMANN_DB_DIR"
 else
   echo "Installing ChocoPhlAn database in: $HUMANN_DB_DIR"
-  read -n 1 -r -p "This may take a while... Do you want to proceed? [y/N] " response
-  echo
+  if [[ "$SKIP_VERIFICATION" == 0 ]]; then
+    read -n 1 -r -p "Database is about 32.3 GB. This may take a while... Do you want to proceed? [y/N] " response
+    echo
+  fi
   if [[ ! "$response" =~ ^[Yy]$ ]]; then
     echo "Aborted."
     exit 1
@@ -110,8 +120,10 @@ if [[ -f "$UNIREF_READY_FILE" ]]; then
   echo "UniRef database is already initialized in: $HUMANN_DB_DIR"
 else
   echo "Installing UniRef $UNIREF_DB_INDEX database in: $HUMANN_DB_DIR"
-  read -n 1 -r -p "This may take a while... Do you want to proceed? [y/N] " response
-  echo
+  if [[ "$SKIP_VERIFICATION" == 0 ]]; then
+    read -n 1 -r -p "Database is about 34GB. This may take a while... Do you want to proceed? [y/N] " response
+    echo
+  fi
   if [[ ! "$response" =~ ^[Yy]$ ]]; then
     echo "Aborted."
     exit 1
@@ -130,8 +142,11 @@ if [[ -f "$UTILITYMAPPING_READY_FILE" ]]; then
   echo "Utility mapping database is already initialized in: $HUMANN_DB_DIR"
 else
   echo "Installing utility mapping database in: $HUMANN_DB_DIR"
-  read -n 1 -r -p "This will be quick. Do you want to proceed? [y/N] " response
-  echo
+
+  if [[ "$SKIP_VERIFICATION" == 0 ]]; then
+    read -n 1 -r -p "Database is about 2.7 GB. This will be quick. Do you want to proceed? [y/N] " response
+    echo
+  fi
   if [[ ! "$response" =~ ^[Yy]$ ]]; then
     echo "Aborted."
     exit 1
