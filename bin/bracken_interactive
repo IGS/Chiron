@@ -60,4 +60,6 @@ printf 'LOCAL_BASE=<%s>\nKRAKEN_DB_DIR=<%s>\n' \
   "$LOCAL_BASE" "$KRAKEN_DB_DIR"
 set -x
 docker run --rm -v "${LOCAL_BASE}":/output -i -t --mount "type=bind,src=$KRAKEN_DB_DIR,dst=/db/kraken" \
-  chiron-bracken:${IMAGE_VERSION} /bin/bash -c "alias python=python3 && exec /bin/bash"
+  --entrypoint /bin/bash \
+  "chiron-bracken:${IMAGE_VERSION}" \
+  -lc 'export PATH="/opt/KrakenTools:$PATH"; exec bash'

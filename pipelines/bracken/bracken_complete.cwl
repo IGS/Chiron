@@ -38,6 +38,12 @@ outputs:
   bracken_output:
     type: File[]
     outputSource: bracken/bracken_output
+  combined_k2report:
+    type: File
+    outputSource: combine_k2reports/combined_report
+  combined_breport:
+    type: File
+    outputSource: combine_breports/combined_report
 
 steps:
   kraken2:
@@ -50,7 +56,6 @@ steps:
     out: [kraken2_report, kraken2_output]
     scatter: [reads, prefix]
     scatterMethod: dotproduct
-
   bracken:
     run: bracken.cwl
     in:
@@ -60,3 +65,17 @@ steps:
     out: [bracken_output, bracken_report]
     scatter: [input_report, prefix]
     scatterMethod: dotproduct
+  combine_k2reports:
+    run: krakentools.cwl
+    in:
+      reports: kraken2/kraken2_report
+      output_name:
+        default: combined.k2report
+    out: [combined_report]
+  combine_breports:
+    run: krakentools.cwl
+    in:
+      reports: bracken/bracken_report
+      output_name:
+        default: combined.breport
+    out: [combined_report]

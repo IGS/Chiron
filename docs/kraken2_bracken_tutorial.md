@@ -1,8 +1,10 @@
 # Running Kraken2 and Bracken - step by step
 Author: Libby Reeves (ereeves7@jh.edu)
+
 ## Setting up Docker
 If Docker is not yet installed on your machine, you will need to start with that. The installation varies by operating
 system.
+
 - [Mac Installation Instructions](https://docs.docker.com/desktop/setup/install/mac-install/)
 - [Windows Installation Instructions](https://docs.docker.com/desktop/setup/install/windows-install/)
 - [Linux Installation Instructions](https://docs.docker.com/desktop/setup/install/linux/)
@@ -111,6 +113,8 @@ directory will look like this:
 - `<prefix>.bracken.tsv`
 - `<prefix>.breport`
 - `<prefix>.k2report`
+- `combined.k2report` (merged version of all .k2report files produced)
+- `combined.breport` (merged version of all .breport files produced)
 
 The prefix for each output file is determined by the prefix of the single file being run, or the longest common prefix 
 of two paired-end files being run together. If two paired-end read files have no common prefix, the prefix defaults to 
@@ -128,11 +132,25 @@ saved to `/outputs` in the container will be available in the folder on your mac
 ./bracken_interactive --db $HOME/.cache/dbs/kraken/k2_standard_08_GB_20261022 --local-dir ../examples/hmp-subsampled
 ```
 
+The command line output will look something like this, and from within the image you can then run Bracken, Kraken2, and 
+any KrakenTools scripts such as `combine_kreports.py`, `filter_bracken_out.py`, etc.
+```commandline
+Saving files to /output in this Docker image will make them available in ../dev/bracken_tests/bracken_interactive outside of it.
+LOCAL_BASE=<../dev/bracken_tests/bracken_interactive>
+KRAKEN_DB_DIR=</Users/libbyreeves/.cache/dbs/kraken/k2_standard_08_GB_20261022>
++ docker run --rm -v ../dev/bracken_tests/bracken_interactive:/output -i -t --mount type=bind,src=/Users/libbyreeves/.cache/dbs/kraken/k2_standard_08_GB_20261022,dst=/db/kraken --entrypoint /bin/bash chiron-bracken:1.0.0 -lc 'export PATH="/opt/KrakenTools:$PATH"; exec bash'
+WARNING: The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested
+root@ea5ed30ad1a6:/work# 
+```
+
+
 ## Reference files
 To learn more about Docker: [Docker Curriculum](https://docker-curriculum.com/)
 
 To learn more about CWL pipelines: [CWL Quick Start](https://www.commonwl.org/user_guide/introduction/quick-start.html)
 
 To learn more about Kraken2 and Bracken: [Metagenome analysis using the Kraken software suite](https://pmc.ncbi.nlm.nih.gov/articles/PMC9725748/)
+
+For KrakenTools information: [KrakenTools GitHub](https://github.com/jenniferlu717/KrakenTools)
 
 Kraken2 and Bracken databases: [Kraken2, KrakenUniq, and Bracken indexes](https://benlangmead.github.io/aws-indexes/k2#kraken2--bracken)
