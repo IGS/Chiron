@@ -2,8 +2,8 @@
 
 """
 humann3_pipeline.py - Invoke a CWL Humann3 workflow
-By: Libby Reeves
-
+By: Libby Reeves (ereeves7@jh.edu)
+Adapted from humann2_pipeline authored by Shaun Adkins (sadkins@som.umaryland.edu)
 """
 
 # vim: tabstop=8 expandtab shiftwidth=4 softtabstop=4
@@ -16,10 +16,10 @@ import os
 import subprocess
 import shutil
 from pathlib import Path
+import re
 
 CWL_WORKFLOW = os.path.dirname(os.path.realpath(sys.path[0])) + "/pipelines/humann3/humann3_multiple.cwl"
 
-COMBINED_INPUT_FILE_SUFFIX='.combined.fq'
 ########
 # Main #
 ########
@@ -38,9 +38,12 @@ def main():
 
     yaml_dict = read_config(args.config_file)
     input_arrays = read_in_list(args.input_file_list)
-    add_input_files_to_yaml(yaml_dict, concatenate_files(input_arrays))
 
-    yaml_dict['input_dir'] = {'class': 'Directory', 'path': args.out_dir}
+    # handle lines in file list with more than one file by concatenating them and submitting together
+    concatenated_files, prefix_array = concatenate_files(input_arrays)
+    add_input_files_to_yaml(yaml_dict, concatenated_files, prefix_array)
+
+    #yaml_dict['input_dir'] = {'class': 'Directory', 'path': args.out_dir}
 
     # Write out YAML
     final_yaml = create_final_yaml_name(args.config_file)
@@ -77,12 +80,36 @@ def read_in_list(list_in):
 def concatenate_files(file_array_list):
     """Concatenate a list of files into a single file"""
     final_file_array = []
+    prefix_array = []
+
     for idx, array in enumerate(file_array_list):
-        if len(array) < 1:
+        if len(array) < 1: # no files
             continue
-        if len(array) > 1:
+        if len(array) > 1: # must concatenate down to one file
             tmpdir = get_tmpdir()
-            combined_file_name = tmpdir + "/" + str(idx) + COMBINED_INPUT_FILE_SUFFIX
+
+            # derive prefix from common prefix between file names in the list
+            names_list = []
+            for input_file in array:
+                f_base = os.path.basename(input_file)
+                f_base = re.sub(r'\.gz|\.gzip', '', f_base)
+                names_list.append(os.path.splitext(f_base)[0])
+            prefix = os.path.commonprefix(names_list)
+
+            # handle prefix error cases; avoid duplicate prefixes so we don't overwrite outputs
+            if len(prefix) == 0:
+                prefix = str(idx) + '_sample'
+            if prefix in prefix_array:
+                prefix = str(idx) + '_' + prefix
+            if prefix[-1] == '_':
+                prefix = prefix[:-1]
+            prefix = prefix + ".combined"
+
+            # add prefix to prefix list
+            prefix_array.append(prefix)
+
+            # concatenate files to <prefix>.fq
+            combined_file_name = tmpdir + "/" + prefix + '.fq'
             output_dir = Path(tmpdir)
             output_dir.mkdir(parents=True, exist_ok=True)
             with open(combined_file_name, 'wb') as out_f:
@@ -91,14 +118,20 @@ def concatenate_files(file_array_list):
                         shutil.copyfileobj(in_f, out_f)
                         in_f.close()
                 out_f.close()
-            final_file_array.append(combined_file_name)
-        else:
-            final_file_array.append(array[0])
-    return final_file_array
 
-def add_input_files_to_yaml(yaml_dict, input_file_list):
+            # save the concatenated file as the file for input
+            final_file_array.append(combined_file_name)
+        else: # no need to concatenate with exactly one file in the list
+            final_file_array.append(array[0])
+            f_base = os.path.basename(array[0])
+            f_base = re.sub(r'\.gz|\.gzip', '', f_base)
+            prefix_array.append(os.path.splitext(f_base)[0]) # prefix is just the base name of the file
+    return final_file_array, prefix_array
+
+def add_input_files_to_yaml(yaml_dict, input_file_list, prefix_list):
     """Add input files (or concatenated files) to yaml dictionary"""
     yaml_dict['input_file_array'] = [{'class': 'File', 'path': file_path} for file_path in input_file_list]
+    yaml_dict['prefix_array'] = prefix_list
 
 def create_final_yaml_name(orig_yaml_name):
     """ Use YAML template to create final file name """

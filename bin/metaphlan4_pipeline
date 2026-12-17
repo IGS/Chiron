@@ -3,7 +3,7 @@
 """
 metaphlan4_pipeline.py - Invoke a CWL Metaphlan4 workflow
 By: Libby Reeves (ereeves7@jh.edu)
-
+Adapted from metaphlan2_pipeline authored by Shaun Adkins (sadkins@som.umaryland.edu)
 """
 
 # vim: tabstop=8 expandtab shiftwidth=4 softtabstop=4

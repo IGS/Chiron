@@ -5,7 +5,7 @@ class: Workflow
 
 requirements:
   - class: DockerRequirement
-    dockerImageId: humann3:latest
+    dockerImageId: chiron-humann3:latest
   - class: ScatterFeatureRequirement
   - class: StepInputExpressionRequirement
   - class: InlineJavascriptRequirement
@@ -16,6 +16,11 @@ inputs:
     type:
       type: array
       items: File
+  prefix_array:
+    label: Array of prefixes for output files, one per HUMAnN run
+    type:
+        type: array
+        items: string
   metaphlan_db_dir:
     label: Local directory where the metaphlan database has been installed
     type: Directory
@@ -60,6 +65,7 @@ steps:
     run: humann3.cwl
     in:
       input_file: input_file_array
+      prefix: prefix_array
       num_cores: num_cores
       metaphlan_db_dir: metaphlan_db_dir
       metaphlan_db_index: metaphlan_db_index
@@ -72,5 +78,5 @@ steps:
       - pathabundance
       - pathcoverage
       - log_file
-    scatter: [input_file]
+    scatter: [input_file, prefix]
     scatterMethod: dotproduct

@@ -2,7 +2,8 @@
 
 """
 bracken_pipeline - Invoke a CWL Kraken2 > Bracken workflow
-By: Libby Reeves
+By: Libby Reeves (ereeves7@jh.edu)
+Adapted from humann2_pipeline authored by Shaun Adkins (sadkins@som.umaryland.edu)
 """
 
 from argparse import ArgumentParser

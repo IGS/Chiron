@@ -8,7 +8,7 @@ requirements:
 
 hints:
   - class: DockerRequirement
-    dockerImageId: humann3:latest
+    dockerImageId: chiron-humann3:latest
 
 arguments:
   - valueFrom: |
@@ -18,6 +18,7 @@ arguments:
             --input "$(inputs.input_file.path)" \
             --threads "$(inputs.num_cores)" \
             --output . \
+            --output-basename "$(inputs.prefix)" \
             --metaphlan-options "--bowtie2db $(inputs.metaphlan_db_dir.path) --index $(inputs.metaphlan_db_index)" \
             --nucleotide-database $(inputs.nucleotide_db_dir.path) \
             --protein-database $(inputs.protein_db_dir.path) \
@@ -26,6 +27,9 @@ inputs:
   input_file:
     label: One FASTQ file representing the reads from a sample
     type: File
+  prefix:
+    label: Prefix to be used for output files
+    type: string
   metaphlan_db_dir:
     label: Local directory where the metaphlan database has been installed
     type: Directory
