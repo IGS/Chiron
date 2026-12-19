@@ -1,5 +1,5 @@
 ## Example data sourced from Human Microbiome Project - December 2026
-_Author: Libby Reeves_
+Author: Libby Reeves (ereeves7@jh.edu)
 
 These data are intended to serve as a sample-sized dataset for testing tools in the repository. Files were downloaded
 from the HMP AWS repository, then sub-sampled down to 200,000 paired-end reads, plus 200,000 singleton reads.

@@ -1,6 +1,9 @@
 #!/bin/bash
 set -euo pipefail
 
+# Script to generate example data from HMP WGS data archive
+
+# by default, don't remove the SRS011452 directory and .gz file
 REMOVE=0
 
 # Parse arguments
