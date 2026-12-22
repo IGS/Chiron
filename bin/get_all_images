@@ -17,3 +17,9 @@ docker pull umigs/chiron-phlan:1.0.0
 docker pull umigs/chiron-qiime2:1.0.0
 
 docker pull umigs/chiron-valet:1.1.1
+
+# docker pull umigs/chiron-bracken:1.0.0
+
+# docker pull umigs/chiron-metaphlan4:1.0.0
+
+# docker pull umigs/chiron-humann3:1.0.0

@@ -1,0 +1,7 @@
+.idea
+.DS_Store
+/dev/humann3_tests/
+/dev/metaphlan4_tests/
+/dev/tmp/
+*.final.yml
+/dev/

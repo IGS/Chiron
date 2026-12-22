@@ -1,0 +1,15 @@
+metaphlan_db_dir:
+  class: Directory
+  path: /Users/libbyreeves/.cache/dbs/metaphlan/mpa_vJun23_CHOCOPhlAnSGB_202403
+metaphlan_db_index: mpa_vJun23_CHOCOPhlAnSGB_202403
+nucleotide_db_dir:
+  class: Directory
+  path: /Users/libbyreeves/.cache/dbs/humann/chocophlan
+protein_db_dir:
+  class: Directory
+  path: /Users/libbyreeves/.cache/dbs/humann/uniref
+utility_db_dir:
+  class: Directory
+  path: /Users/libbyreeves/.cache/dbs/humann/utility_mapping
+input_type: fastq
+num_cores: 8

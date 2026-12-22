@@ -1,0 +1,7 @@
+# number of threads to use in Kraken2 and Bracken execution
+threads: 8
+# path to the locally available Kraken2 / Bracken database
+db_dir:
+  class: Directory
+  path: /Users/libbyreeves/.cache/dbs/kraken/k2_standard_08_GB_20261022
+
